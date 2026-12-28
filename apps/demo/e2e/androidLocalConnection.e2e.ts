@@ -70,7 +70,8 @@ test('the connect window offers Use TensorPass as a button, with no link', async
   await page.goto('/');
   await page.getByRole('button', { name: 'Connect your AI' }).click();
   const dialog = page.getByRole('dialog', { name: 'Connect your AI' });
-  await expect(dialog.getByText('Use your AI on this phone')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Continue with ChatGPT' }).click();
+  await expect(dialog.getByText('ChatGPT connects through the TensorPass app')).toBeVisible();
   await expect(dialog.getByText('This site answers through the TensorPass app on this phone, with your AI accounts.'))
     .toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Use TensorPass' })).toBeVisible();
@@ -97,6 +98,7 @@ test('after Block the module tells how to allow the site, and offers Use TensorP
   async ({ page }) => {
     await playLoopbackAccess(page, 'denied');
     await page.goto(PAGE);
+    await page.getByRole('button', { name: 'Continue with ChatGPT' }).click();
     await expect(page.getByText('Allow this site to reach the TensorPass app')).toBeVisible();
     await expect(page.getByText('Site controls, then Permissions, and allow Apps on device', { exact: false }))
       .toBeVisible();
@@ -112,6 +114,7 @@ test('before Chrome asked, the connect window says to tap Allow under Use Tensor
   await page.goto('/');
   await page.getByRole('button', { name: 'Connect your AI' }).click();
   const dialog = page.getByRole('dialog', { name: 'Connect your AI' });
+  await dialog.getByRole('button', { name: 'Continue with ChatGPT' }).click();
   await expect(dialog.getByRole('button', { name: 'Use TensorPass' })).toBeVisible();
   await expect(dialog.getByText('When the browser asks to let this site access other apps and services on this '
     + 'device, tap Allow.')).toBeVisible();
@@ -138,6 +141,7 @@ function thinkerOf(thought: Promise<void>): RequestPlay {
 // go on: its second half, or with `thinks` its whole answer.
 async function handOverToPlayedApp(page: Page, options: PlayedOptions = {}, thinks = false) {
   await page.goto(PAGE);
+  await page.getByRole('button', { name: 'Continue with ChatGPT' }).click();
   const address = await handOverAddress(page, () => page.getByRole('button', { name: 'Use TensorPass' }).click());
   const handOver = handOverOf(address);
   expect(handOver.url).toBe(PAGE);
@@ -179,7 +183,7 @@ async function askOverTheConnection(page: Page, release: () => void): Promise<vo
   release();
   await expect(page.locator('.aic-answer')).toHaveText('Try Piranesi.');
   // Chrome is not the app's own browser: the wallet says host 'local' and the module keeps its credit.
-  await expect(page.locator('.aic-module-foot').getByRole('link', { name: 'AI features powered by TensorPass' }))
+  await expect(page.locator('.aic-module-foot').getByRole('link', { name: 'Powered by TensorPass' }))
     .toBeVisible();
 }
 
@@ -225,6 +229,7 @@ test('Use TensorPass hands over to the app, and the answer streams over the loca
 
     const other = await page.context().newPage();
     await other.goto(PAGE);
+    await other.getByRole('button', { name: 'Continue with ChatGPT' }).click();
     const again = handOverOf(await handOverAddress(other,
       () => other.getByRole('button', { name: 'Use TensorPass' }).click()));
     expect(again.binding).toBe([...app.bindings.keys()][0]);
